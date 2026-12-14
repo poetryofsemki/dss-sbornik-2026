@@ -111,7 +111,7 @@ function renderCover() {
   const btnDraft = h("button", "btn", "Стихи из \"Черновика\"");
   btnDraft.onclick = () => { vibrate("light"); renderDraftDisclaimer(); };
 
-  const btnStory = h("button", "btn", "Рассказ");
+  const btnStory = h("button", "btn", "Мы дружим много лет");
   btnStory.onclick = () => { vibrate("medium"); showSection("story"); };
 
   menu.appendChild(btnMain);
@@ -179,7 +179,7 @@ function renderDraftDisclaimer() {
 
   const discl = h("div", "disclaimer fade-in");
   discl.appendChild(h("span", "disclaimer__age", "18+"));
-  discl.appendChild(h("p", "lock__text", "Мат, пошлость и чепуха. Вы предупреждены."));
+  discl.appendChild(h("p", "lock__text", "Осторожно! Мат, пошлость и чепуха."));
   
   const okBtn = h("button", "btn btn--primary", "Продолжить чтение");
   okBtn.onclick = renderDraftScroll;
