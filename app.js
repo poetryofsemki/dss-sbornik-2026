@@ -1,3 +1,4 @@
+/* ——— Мини-приложение «Стихи (2026)» ——— */
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
   tg.ready();
@@ -5,6 +6,7 @@ if (tg) {
   try { tg.setHeaderColor("#f4f3ef"); tg.setBackgroundColor("#f4f3ef"); } catch (e) {}
 }
 
+/* ---------- Хранилище ---------- */
 function readRaw(key) {
   let raw = null;
   try { if (tg && tg.CloudStorage) raw = tg.CloudStorage.getItemSync(key); } catch (e) {}
@@ -28,6 +30,7 @@ const store = {
 const state = { view: "cover" };
 const app = document.getElementById("app");
 
+/* ---------- Утилиты ---------- */
 function h(tag, cls, html) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -52,6 +55,8 @@ function escapeRest(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+// Рендер текста стиха БЕЗ замены пробелов на &nbsp;
+// white-space: pre-wrap в CSS сам сохранит все отступы
 function renderPoemBody(poem) {
   const wrap = h("div", "poem__body");
   poem.lines.forEach((line) => {
@@ -66,10 +71,12 @@ function renderPoemBody(poem) {
   return wrap;
 }
 
+/* ---------- Титульный лист (Коты + Типографика + Меню) ---------- */
 function renderCover() {
   app.innerHTML = "";
   const cover = h("section", "cover fade-in");
 
+  // КОТЫ
   const cats = h("div", "cats-container");
   const catB = h("img", "cat-img cat-black");
   catB.src = "bg/cat_b.png";
@@ -79,6 +86,7 @@ function renderCover() {
   cats.appendChild(catR);
   cover.appendChild(cats);
 
+  // ТИПОГРАФИКА
   const typo = h("div", "cover__typography");
   typo.appendChild(h("div", "t-title-top", "Итоговый"));
   typo.appendChild(h("div", "t-dots", "..."));
@@ -93,11 +101,13 @@ function renderCover() {
   typo.appendChild(h("div", "t-author", "н. жарченко"));
   cover.appendChild(typo);
 
+  // МЕНЮ
   const menu = h("div", "menu-list");
   
   const btnMain = h("button", "btn btn--primary", "Стихи с основного канала");
   btnMain.onclick = () => { vibrate("medium"); showSection("main"); };
   
+  // УБРАНА ПЛАТА: Сразу ведём на дисклеймер
   const btnDraft = h("button", "btn", "Стихи из \"Черновика\"");
   btnDraft.onclick = () => { vibrate("light"); renderDraftDisclaimer(); };
 
@@ -112,10 +122,11 @@ function renderCover() {
   app.appendChild(cover);
 }
 
+/* ---------- Навигация ---------- */
 function showSection(which) {
   state.view = which;
   if (which === "main") renderMainScroll();
-  if (which === "story") renderStory();
+  if (which === "story") renderStory(); // <-- Обработка рассказа
   window.scrollTo(0, 0);
 }
 
@@ -150,6 +161,7 @@ function createCard(poem, index, prefix) {
   return card;
 }
 
+/* ---------- Основной канал ---------- */
 function renderMainScroll() {
   app.innerHTML = "";
   app.appendChild(sectionHead("Блок первый", "Основной канал"));
@@ -160,6 +172,7 @@ function renderMainScroll() {
   initObserver(stage);
 }
 
+/* ---------- Черновик (Дисклеймер -> Лента) ---------- */
 function renderDraftDisclaimer() {
   app.innerHTML = "";
   app.appendChild(sectionHead("Блок второй", "Закрытый черновик"));
@@ -186,6 +199,7 @@ function renderDraftScroll() {
   initObserver(stage);
 }
 
+/* ---------- РАССКАЗ (НОВАЯ ФУНКЦИЯ) ---------- */
 function renderStory() {
   app.innerHTML = "";
   app.appendChild(sectionHead("Проза", BOOK.story.t));
@@ -195,6 +209,7 @@ function renderStory() {
   const card = h("article", "reveal");
   const inner = h("div", "card prose-card");
   
+  // Для прозы используем специальный класс, но сохраняем white-space: pre-wrap
   const bodyDiv = h("div", "poem__body prose-body");
   bodyDiv.style.whiteSpace = "pre-wrap"; 
   bodyDiv.textContent = BOOK.story.text;
@@ -209,6 +224,7 @@ function renderStory() {
   initObserver(stage);
 }
 
+/* ---------- Observer ---------- */
 function initObserver(container) {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
@@ -218,4 +234,5 @@ function initObserver(container) {
   container.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 }
 
+/* ---------- Старт ---------- */
 renderCover();
