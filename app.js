@@ -80,7 +80,6 @@ function renderCover() {
   cover.appendChild(cats);
 
   const typo = h("div", "cover__typography");
-  
   typo.appendChild(h("div", "t-title-top", "Итоговый"));
   typo.appendChild(h("div", "t-dots", "..."));
   typo.appendChild(h("div", "t-brace", "{"));
@@ -104,7 +103,7 @@ function renderCover() {
     unlocked ? "Стихи из \"Черновика\"" : "Стихи из \"Черновика\" (Закрыто)");
   btnDraft.onclick = () => { vibrate("light"); showSection("draft"); };
 
-  const btnStory = h("button", "btn", "Мы дружим много лет");
+  const btnStory = h("button", "btn", "Рассказ");
   btnStory.onclick = () => { vibrate("medium"); showSection("story"); };
 
   menu.appendChild(btnMain);
@@ -119,7 +118,7 @@ function showSection(which) {
   state.view = which;
   if (which === "main") renderMainScroll();
   if (which === "draft") renderDraftGate();
-  if (which === "story") renderStory(); 
+  if (which === "story") renderStory(); // <-- ВАЖНО: обработка рассказа
   window.scrollTo(0, 0);
 }
 
@@ -157,10 +156,8 @@ function createCard(poem, index, prefix) {
 function renderMainScroll() {
   app.innerHTML = "";
   app.appendChild(sectionHead("Блок первый", "Основной канал"));
-
   const stage = h("div", "scroll-stage");
   BOOK.main.forEach((p, i) => stage.appendChild(createCard(p, i, "Основной")));
-  
   app.appendChild(stage);
   app.appendChild(backRow());
   initObserver(stage);
@@ -201,25 +198,21 @@ function requestUnlock() {
 function renderDraftDisclaimer() {
   app.innerHTML = "";
   app.appendChild(sectionHead("Блок второй", "Закрытый черновик"));
-
   const discl = h("div", "disclaimer fade-in");
   discl.appendChild(h("span", "disclaimer__age", "18+"));
-  discl.appendChild(h("p", "lock__text", "Осторожно! Мат и пошлость."));
+  discl.appendChild(h("p", "lock__text", "Мат, пошлость и чепуха. Вы предупреждены."));
   
   const okBtn = h("button", "btn btn--primary", "Продолжить чтение");
   okBtn.onclick = renderDraftScroll;
   discl.appendChild(okBtn);
-  
   app.appendChild(discl);
 }
 
 function renderDraftScroll() {
   app.innerHTML = "";
   app.appendChild(sectionHead("Блок второй", "Черновик"));
-
   const stage = h("div", "scroll-stage");
   BOOK.draft.forEach((p, i) => stage.appendChild(createCard(p, i, "Черновик")));
-  
   app.appendChild(stage);
   app.appendChild(backRow());
   initObserver(stage);
