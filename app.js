@@ -98,10 +98,8 @@ function renderCover() {
   const btnMain = h("button", "btn btn--primary", "Стихи с основного канала");
   btnMain.onclick = () => { vibrate("medium"); showSection("main"); };
   
-  const unlocked = store.get("draft_unlocked", false);
-  const btnDraft = h("button", "btn", 
-    unlocked ? "Стихи из \"Черновика\"" : "Стихи из \"Черновика\" (Закрыто)");
-  btnDraft.onclick = () => { vibrate("light"); showSection("draft"); };
+  const btnDraft = h("button", "btn", "Стихи из \"Черновика\"");
+  btnDraft.onclick = () => { vibrate("light"); renderDraftDisclaimer(); };
 
   const btnStory = h("button", "btn", "Рассказ");
   btnStory.onclick = () => { vibrate("medium"); showSection("story"); };
@@ -117,8 +115,7 @@ function renderCover() {
 function showSection(which) {
   state.view = which;
   if (which === "main") renderMainScroll();
-  if (which === "draft") renderDraftGate();
-  if (which === "story") renderStory(); // <-- ВАЖНО: обработка рассказа
+  if (which === "story") renderStory();
   window.scrollTo(0, 0);
 }
 
@@ -163,41 +160,10 @@ function renderMainScroll() {
   initObserver(stage);
 }
 
-function renderDraftGate() {
-  app.innerHTML = "";
-  app.appendChild(sectionHead("Блок второй", "Закрытый черновик"));
-
-  if (!store.get("draft_unlocked", false)) {
-    const lock = h("div", "lock fade-in");
-    lock.appendChild(h("div", "lock__icon", "🔒"));
-    lock.appendChild(h("h3", "lock__title", "Доступ ограничен"));
-    lock.appendChild(h("p", "lock__text", "Тексты закрытого канала. Доступ по звезде."));
-    
-    const payBtn = h("button", "btn btn--primary", "Открыть доступ");
-    payBtn.onclick = requestUnlock;
-    lock.appendChild(payBtn);
-    
-    app.appendChild(lock);
-    app.appendChild(backRow());
-    return;
-  }
-  renderDraftDisclaimer();
-}
-
-function requestUnlock() {
-  vibrate("medium");
-  const btn = document.querySelector(".btn--primary");
-  if (btn) { btn.disabled = true; btn.textContent = "Обработка..."; }
-  setTimeout(() => {
-    store.set("draft_unlocked", true);
-    toast("Доступ открыт");
-    renderDraftGate();
-  }, 800);
-}
-
 function renderDraftDisclaimer() {
   app.innerHTML = "";
   app.appendChild(sectionHead("Блок второй", "Закрытый черновик"));
+
   const discl = h("div", "disclaimer fade-in");
   discl.appendChild(h("span", "disclaimer__age", "18+"));
   discl.appendChild(h("p", "lock__text", "Мат, пошлость и чепуха. Вы предупреждены."));
@@ -205,7 +171,9 @@ function renderDraftDisclaimer() {
   const okBtn = h("button", "btn btn--primary", "Продолжить чтение");
   okBtn.onclick = renderDraftScroll;
   discl.appendChild(okBtn);
+  
   app.appendChild(discl);
+  window.scrollTo(0, 0);
 }
 
 function renderDraftScroll() {
