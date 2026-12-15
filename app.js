@@ -100,10 +100,10 @@ function renderCover() {
     
     // МЕНЮ
     const menu = h("div", "menu-list");
-    const btnMain = h("button", "btn btn--primary", "Стихи с основного канала");
+    const btnMain = h("button", "btn btn--primary", "Стихи из основного канала");
     btnMain.onclick = () => { vibrate("medium"); showSection("main"); };
     
-    const btnDraft = h("button", "btn", "Стихи из \"Черновика\"");
+    const btnDraft = h("button", "btn", "Стихи из \«Черновика»\"");
     btnDraft.onclick = () => { vibrate("light"); renderDraftDisclaimer(); };
     
     // Кнопка для рассказа
@@ -194,14 +194,14 @@ function renderStory() {
     app.appendChild(sectionHead("Блок третий", BOOK.story.t));
     
     const stage = h("div", "scroll-stage");
-    const card = h("article", "reveal");
-    const inner = h("div", "card");
+    const card = h("article", "card"); // Убрали класс 'reveal', чтобы текст был виден сразу
+    const inner = h("div", "inner-card");
     
     // Заголовок рассказа
     inner.appendChild(h("h3", "poem__title", escapeRest(BOOK.story.t)));
     
     // Текст рассказа
-    const body = h("div", "poem__body");
+    const body = h("div", "poem__body story-text"); // Добавили класс story-text
     body.style.whiteSpace = "pre-wrap";
     body.textContent = BOOK.story.text;
     inner.appendChild(body);
@@ -212,7 +212,8 @@ function renderStory() {
     
     app.appendChild(stage);
     app.appendChild(backRow());
-    initObserver(stage);
+    
+    // Принудительно делаем видимым и скроллим
     window.scrollTo(0, 0);
 }
 
