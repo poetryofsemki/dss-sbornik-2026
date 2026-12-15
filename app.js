@@ -127,8 +127,26 @@ function showSection(which) {
 
 function sectionHead(kicker, title) {
     const head = h("header", "section-head fade-in");
-    head.appendChild(h("div", "section-head__kicker", kicker));
-    head.appendChild(h("h2", "section-head__title", title));
+    
+    // Контейнер для стрелки и текста, чтобы выровнять их
+    const headerContent = h("div", "section-head__content");
+    
+    // Стрелка назад
+    const backArrow = h("button", "back-arrow", "←");
+    backArrow.onclick = () => { 
+        state.view = "cover"; 
+        renderCover(); 
+        window.scrollTo(0, 0); 
+    };
+    
+    const textWrap = h("div", "section-head__text");
+    textWrap.appendChild(h("div", "section-head__kicker", kicker));
+    textWrap.appendChild(h("h2", "section-head__title", title));
+    
+    headerContent.appendChild(backArrow);
+    headerContent.appendChild(textWrap);
+    
+    head.appendChild(headerContent);
     return head;
 }
 
