@@ -99,20 +99,18 @@ function renderCover() {
     typo.appendChild(h("div", "t-author", "н. жарченко"));
     cover.appendChild(typo);
 
-    // МЕНЮ
+    // МЕНЮ (Без рассказа)
     const menu = h("div", "menu-list");
+    
     const btnMain = h("button", "btn btn--primary", "Стихи с основного канала");
     btnMain.onclick = () => { vibrate("medium"); showSection("main"); };
     
     const btnDraft = h("button", "btn", "Стихи из \"Черновика\"");
     btnDraft.onclick = () => { vibrate("light"); renderDraftDisclaimer(); };
     
-    const btnStory = h("button", "btn", "Мы дружим много лет");
-    btnStory.onclick = () => { vibrate("medium"); showSection("story"); };
-    
     menu.appendChild(btnMain);
     menu.appendChild(btnDraft);
-    menu.appendChild(btnStory);
+    
     cover.appendChild(menu);
     app.appendChild(cover);
 }
@@ -121,7 +119,7 @@ function renderCover() {
 function showSection(which) {
     state.view = which;
     if (which === "main") renderMainScroll();
-    if (which === "story") renderStory();
+    // Убрана проверка на story
     window.scrollTo(0, 0);
 }
 
@@ -190,55 +188,6 @@ function renderDraftScroll() {
     app.appendChild(stage);
     app.appendChild(backRow());
     initObserver(stage);
-}
-
-/* ---------- РАССКАЗ (ПОЛНОСТЬЮ ПЕРЕПИСАННАЯ ФУНКЦИЯ) ---------- */
-function renderStory() {
-    app.innerHTML = "";
-    app.appendChild(sectionHead("Проза", BOOK.story.t));
-    
-    const stage = h("div", "scroll-stage");
-    const card = h("article", "reveal");
-    const inner = h("div", "card prose-card");
-    
-    // Создаем контейнер для текста рассказа
-    const storyContainer = h("div", "prose-body");
-    
-    // Жестко задаем стили, чтобы они точно применились в TG
-    storyContainer.style.fontFamily = "var(--font-main, serif)";
-    storyContainer.style.fontSize = "17px";
-    storyContainer.style.lineHeight = "1.6";
-    storyContainer.style.color = "var(--ink, #1a1a1a)";
-    storyContainer.style.whiteSpace = "pre-wrap"; 
-    storyContainer.style.wordBreak = "break-word";
-    
-    // Разбиваем текст на абзацы по двойному переносу строки
-    const paragraphs = BOOK.story.text.split('\n\n');
-    
-    paragraphs.forEach(para => {
-        if (para.trim() !== '') {
-            const p = document.createElement('div');
-            p.style.marginBottom = '1.2em';
-            p.style.display = 'block';
-            p.textContent = para;
-            storyContainer.appendChild(p);
-        }
-    });
-
-    inner.appendChild(storyContainer);
-    card.appendChild(inner);
-    stage.appendChild(card);
-    
-    app.appendChild(stage);
-    app.appendChild(backRow());
-    
-    initObserver(stage);
-
-    // Принудительное обновление высоты окна Telegram
-    setTimeout(() => {
-        if (tg) tg.expand();
-        window.dispatchEvent(new Event('resize'));
-    }, 200);
 }
 
 /* ---------- Observer ---------- */
