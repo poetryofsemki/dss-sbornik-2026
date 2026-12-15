@@ -103,7 +103,7 @@ function renderCover() {
     const btnMain = h("button", "btn btn--primary", "Стихи из основного канала");
     btnMain.onclick = () => { vibrate("medium"); showSection("main"); };
     
-    const btnDraft = h("button", "btn", "Стихи из \«Черновика»\"");
+    const btnDraft = h("button", "btn", "Стихи из \«Черновика»\");
     btnDraft.onclick = () => { vibrate("light"); renderDraftDisclaimer(); };
     
     // Кнопка для рассказа
