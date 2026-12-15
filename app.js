@@ -192,7 +192,7 @@ function renderDraftScroll() {
     initObserver(stage);
 }
 
-/* ---------- РАССКАЗ (ФИНАЛЬНОЕ ИСПРАВЛЕНИЕ) ---------- */
+/* ---------- РАССКАЗ (ПОЛНОСТЬЮ ПЕРЕПИСАННАЯ ФУНКЦИЯ) ---------- */
 function renderStory() {
     app.innerHTML = "";
     app.appendChild(sectionHead("Проза", BOOK.story.t));
@@ -201,32 +201,31 @@ function renderStory() {
     const card = h("article", "reveal");
     const inner = h("div", "card prose-card");
     
-    // Создаем контейнер
-    const bodyDiv = h("div", "prose-body");
+    // Создаем контейнер для текста рассказа
+    const storyContainer = h("div", "prose-body");
     
-    // Жестко задаем стили через JS, чтобы перебить любые кэшированные CSS проблемы
-    bodyDiv.style.fontFamily = "var(--font-main, serif)";
-    bodyDiv.style.fontSize = "17px";
-    bodyDiv.style.lineHeight = "1.6";
-    bodyDiv.style.color = "var(--ink, #1a1a1a)";
-    bodyDiv.style.whiteSpace = "pre-wrap"; 
-    bodyDiv.style.wordBreak = "break-word";
-    bodyDiv.style.minHeight = "100px"; // Чтобы блок точно имел высоту
+    // Жестко задаем стили, чтобы они точно применились в TG
+    storyContainer.style.fontFamily = "var(--font-main, serif)";
+    storyContainer.style.fontSize = "17px";
+    storyContainer.style.lineHeight = "1.6";
+    storyContainer.style.color = "var(--ink, #1a1a1a)";
+    storyContainer.style.whiteSpace = "pre-wrap"; 
+    storyContainer.style.wordBreak = "break-word";
     
-    // Разбиваем текст на абзацы
+    // Разбиваем текст на абзацы по двойному переносу строки
     const paragraphs = BOOK.story.text.split('\n\n');
     
     paragraphs.forEach(para => {
         if (para.trim() !== '') {
             const p = document.createElement('div');
             p.style.marginBottom = '1.2em';
-            p.style.display = 'block'; // Гарантируем блочность
+            p.style.display = 'block';
             p.textContent = para;
-            bodyDiv.appendChild(p);
+            storyContainer.appendChild(p);
         }
     });
 
-    inner.appendChild(bodyDiv);
+    inner.appendChild(storyContainer);
     card.appendChild(inner);
     stage.appendChild(card);
     
@@ -235,12 +234,11 @@ function renderStory() {
     
     initObserver(stage);
 
-    // ХАК ДЛЯ TELEGRAM: Принудительный рефлоу
-    // Иногда WebView не видит изменения высоты контента
+    // Принудительное обновление высоты окна Telegram
     setTimeout(() => {
-        if (tg) tg.expand(); 
+        if (tg) tg.expand();
         window.dispatchEvent(new Event('resize'));
-    }, 100);
+    }, 200);
 }
 
 /* ---------- Observer ---------- */
