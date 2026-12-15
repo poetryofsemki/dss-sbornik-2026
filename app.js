@@ -55,8 +55,7 @@ function escapeRest(s) {
     return s.replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
 }
 
-// Рендер текста стиха БЕЗ замены пробелов на  
-// white-space: pre-wrap в CSS сам сохранит все отступы
+// Рендер текста стиха
 function renderPoemBody(poem) {
     const wrap = h("div", "poem__body");
     poem.lines.forEach((line) => {
@@ -71,7 +70,7 @@ function renderPoemBody(poem) {
     return wrap;
 }
 
-/* ---------- Титульный лист (Коты + Типографика + Меню) ---------- */
+/* ---------- Титульный лист ---------- */
 function renderCover() {
     app.innerHTML = "";
     const cover = h("section", "cover fade-in");
@@ -105,7 +104,6 @@ function renderCover() {
     const btnMain = h("button", "btn btn--primary", "Стихи с основного канала");
     btnMain.onclick = () => { vibrate("medium"); showSection("main"); };
     
-    // УБРАНА ПЛАТА: Сразу ведём на дисклеймер
     const btnDraft = h("button", "btn", "Стихи из \"Черновика\"");
     btnDraft.onclick = () => { vibrate("light"); renderDraftDisclaimer(); };
     
@@ -123,7 +121,7 @@ function renderCover() {
 function showSection(which) {
     state.view = which;
     if (which === "main") renderMainScroll();
-    if (which === "story") renderStory(); // <-- Обработка рассказа
+    if (which === "story") renderStory();
     window.scrollTo(0, 0);
 }
 
@@ -169,7 +167,7 @@ function renderMainScroll() {
     initObserver(stage);
 }
 
-/* ---------- Черновик (Дисклеймер -> Лента) ---------- */
+/* ---------- Черновик ---------- */
 function renderDraftDisclaimer() {
     app.innerHTML = "";
     app.appendChild(sectionHead("Блок второй", "Закрытый черновик"));
@@ -194,7 +192,7 @@ function renderDraftScroll() {
     initObserver(stage);
 }
 
-/* ---------- РАССКАЗ (ИСПРАВЛЕННАЯ ФУНКЦИЯ) ---------- */
+/* ---------- РАССКАЗ (ФИНАЛЬНОЕ ИСПРАВЛЕНИЕ) ---------- */
 function renderStory() {
     app.innerHTML = "";
     app.appendChild(sectionHead("Проза", BOOK.story.t));
@@ -203,18 +201,26 @@ function renderStory() {
     const card = h("article", "reveal");
     const inner = h("div", "card prose-card");
     
-    // Создаем контейнер для текста
-    const bodyDiv = h("div", "poem__body prose-body");
+    // Создаем контейнер
+    const bodyDiv = h("div", "prose-body");
     
-    // Разбиваем текст на абзацы по двойному переносу строки
-    // В шаблонной строке data.js абзацы разделены именно \n\n
+    // Жестко задаем стили через JS, чтобы перебить любые кэшированные CSS проблемы
+    bodyDiv.style.fontFamily = "var(--font-main, serif)";
+    bodyDiv.style.fontSize = "17px";
+    bodyDiv.style.lineHeight = "1.6";
+    bodyDiv.style.color = "var(--ink, #1a1a1a)";
+    bodyDiv.style.whiteSpace = "pre-wrap"; 
+    bodyDiv.style.wordBreak = "break-word";
+    bodyDiv.style.minHeight = "100px"; // Чтобы блок точно имел высоту
+    
+    // Разбиваем текст на абзацы
     const paragraphs = BOOK.story.text.split('\n\n');
     
     paragraphs.forEach(para => {
         if (para.trim() !== '') {
             const p = document.createElement('div');
-            p.style.marginBottom = '15px'; // Небольшой отступ между абзацами
-            p.style.whiteSpace = 'pre-wrap'; // Сохраняем внутренние переносы внутри абзаца
+            p.style.marginBottom = '1.2em';
+            p.style.display = 'block'; // Гарантируем блочность
             p.textContent = para;
             bodyDiv.appendChild(p);
         }
@@ -228,6 +234,13 @@ function renderStory() {
     app.appendChild(backRow());
     
     initObserver(stage);
+
+    // ХАК ДЛЯ TELEGRAM: Принудительный рефлоу
+    // Иногда WebView не видит изменения высоты контента
+    setTimeout(() => {
+        if (tg) tg.expand(); 
+        window.dispatchEvent(new Event('resize'));
+    }, 100);
 }
 
 /* ---------- Observer ---------- */
