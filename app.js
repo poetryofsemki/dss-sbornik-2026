@@ -84,7 +84,7 @@ function renderCover() {
     cats.appendChild(catB);
     cats.appendChild(catR);
     cover.appendChild(cats);
-
+    
     // ТИПОГРАФИКА
     const typo = h("div", "cover__typography");
     typo.appendChild(h("div", "t-title-top", "Итоговый "));
@@ -92,25 +92,27 @@ function renderCover() {
     typo.appendChild(h("div", "t-brace", "{ "));
     typo.appendChild(h("div", "t-title-mid", "сборник "));
     typo.appendChild(h("div", "t-lines", "/// "));
-    
     const yearWrap = h("div", "t-year");
     "2026".split("").forEach(d => yearWrap.appendChild(h("span", "", d)));
     typo.appendChild(yearWrap);
     typo.appendChild(h("div", "t-author", "н. жарченко"));
     cover.appendChild(typo);
-
-    // МЕНЮ (Без рассказа)
-    const menu = h("div", "menu-list");
     
+    // МЕНЮ
+    const menu = h("div", "menu-list");
     const btnMain = h("button", "btn btn--primary", "Стихи с основного канала");
     btnMain.onclick = () => { vibrate("medium"); showSection("main"); };
     
     const btnDraft = h("button", "btn", "Стихи из \"Черновика\"");
     btnDraft.onclick = () => { vibrate("light"); renderDraftDisclaimer(); };
     
+    // Кнопка для рассказа
+    const btnStory = h("button", "btn", "Рассказ «Мы дружим много лет»");
+    btnStory.onclick = () => { vibrate("light"); renderStory(); };
+    
     menu.appendChild(btnMain);
     menu.appendChild(btnDraft);
-    
+    menu.appendChild(btnStory);
     cover.appendChild(menu);
     app.appendChild(cover);
 }
@@ -119,7 +121,7 @@ function renderCover() {
 function showSection(which) {
     state.view = which;
     if (which === "main") renderMainScroll();
-    // Убрана проверка на story
+    if (which === "story") renderStory();
     window.scrollTo(0, 0);
 }
 
@@ -142,14 +144,11 @@ function createCard(poem, index, prefix) {
     const card = h("article", "reveal");
     const inner = h("div", "card");
     inner.appendChild(h("div", "poem__number", prefix + " № " + (index + 1)));
-    
     const cls = "poem__title" + (poem.flake ? " poem__title--flake" : "");
     inner.appendChild(h("h3", cls, poem.flake ? "* * *" : escapeRest(poem.t)));
-    
     inner.appendChild(renderPoemBody(poem));
     if (poem.note) inner.appendChild(h("div", "poem__note", escapeRest(poem.note)));
     inner.appendChild(h("div", "poem__ornament", "* * *"));
-    
     card.appendChild(inner);
     return card;
 }
@@ -172,7 +171,6 @@ function renderDraftDisclaimer() {
     const discl = h("div", "disclaimer fade-in");
     discl.appendChild(h("span", "disclaimer__age", "18+ "));
     discl.appendChild(h("p", "lock__text", "Осторожно! Мат, пошлость и чепуха. "));
-    
     const okBtn = h("button", "btn btn--primary", "Продолжить чтение");
     okBtn.onclick = renderDraftScroll;
     discl.appendChild(okBtn);
@@ -190,11 +188,42 @@ function renderDraftScroll() {
     initObserver(stage);
 }
 
+/* ---------- Рассказ ---------- */
+function renderStory() {
+    app.innerHTML = "";
+    app.appendChild(sectionHead("Блок третий", BOOK.story.t));
+    
+    const stage = h("div", "scroll-stage");
+    const card = h("article", "reveal");
+    const inner = h("div", "card");
+    
+    // Заголовок рассказа
+    inner.appendChild(h("h3", "poem__title", escapeRest(BOOK.story.t)));
+    
+    // Текст рассказа
+    const body = h("div", "poem__body");
+    body.style.whiteSpace = "pre-wrap";
+    body.textContent = BOOK.story.text;
+    inner.appendChild(body);
+    
+    inner.appendChild(h("div", "poem__ornament", "* * *"));
+    card.appendChild(inner);
+    stage.appendChild(card);
+    
+    app.appendChild(stage);
+    app.appendChild(backRow());
+    initObserver(stage);
+    window.scrollTo(0, 0);
+}
+
 /* ---------- Observer ---------- */
 function initObserver(container) {
     const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => {
-            if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); }
+            if (en.isIntersecting) { 
+                en.target.classList.add("is-visible"); 
+                io.unobserve(en.target); 
+            }
         });
     }, { threshold: 0.1 });
     container.querySelectorAll(".reveal").forEach((el) => io.observe(el));
